@@ -1,34 +1,144 @@
-# Case C — GL Margin Analysis & Month-End Close Quality Pipeline
+# Eaton Finance Data Engineering Assessment — Case C: GL Margin Analysis
 
 **Candidate:** Rupali Kailas Ramteke  
-**Role:** Finance Data Engineering Assessment (Case C)  
-**Reporting Period:** January – June 2026  
+**Case Study:** Case C — Record April for Electrical Global, Pricing Review for eMobility?  
+**Reporting Period:** January – June 2026 (`2026-01` to `2026-06`)  
+**Tech Stack:** Python 3.12 (`pandas`, `numpy`, `openpyxl`), Microsoft Excel  
 
 ---
 
-## 1. Executive Summary
-A reproducible Python ETL pipeline built to validate General Ledger (GL) integrity, compute USD segment Gross Margin %, and measure month-end close quality across 10 legal entities.
+## 1. Executive Summary & Recommendation
 
-### Key Findings
-* **Recommendation — NO-GO** on both the Electrical Global leadership callout and the eMobility pricing review:
-  1. **Electrical Global April Revenue ($27.01M):** Actual April revenue declined slightly from March ($29.23M). The raw dashboard spike ($24.57B) was caused by an inverted `2026-04 INR→USD` FX rate (`73.828` instead of `1 / 73.828 = 0.013545`).
-  2. **eMobility Gross Margin % (+238 bps expansion):** Gross Margin % improved from **24.33%** (Jan) to **26.71%** (Jun) after a temporary March dip (**21.36%**). Raw March figures were distorted by duplicate `2026-03 EUR→USD` FX rates and duplicate GL account `410000` records.
-  3. **Trial Balance Integrity:** 56 of 60 company-periods balance within rounding (`±0.10`), while **4 journals** across `IN01` and `BR01` have material imbalances totaling `2,043,392.41` in local currency.
-  4. **Month-End Close Quality:** Manual entries (`source = MANUAL`) averaged **10.20%** of total journals (401 of 3,929 journals), and **56 journals** ($1.44M total volume) were posted late (on or after the 5th calendar day of the following month).
+**Decision: NO-GO** on both the Electrical Global leadership callout and next week's eMobility pricing review.
+
+Neither trend observed in the Corporate Controller's uncleaned General Ledger (GL) dashboard reflects actual operational performance. Both anomalies were caused by master-data and foreign-exchange (FX) defects in the raw source extracts. Once cleaned via a deterministic, repeatable ETL pipeline, the underlying financials show stable Electrical Global revenue and expanding eMobility gross margins.
+
+### Key Verified Findings (USD)
+1. **Electrical Global April Revenue = $27.01M (Not a Record Spike):**  
+   Actual April 2026 revenue declined **7.59%** month-over-month from March (**$29.23M**). The raw dashboard figure (**$24.57B**) was caused by an inverted `2026-04 INR→USD` FX rate (`73.828` entered instead of `1 / 73.828 = 0.013545`), inflating India (`IN01`) revenue by ~5,450×.
+2. **eMobility Gross Margin % Expanded +238 bps (24.33% → 26.71%):**  
+   eMobility gross margin improved from **24.33%** in January to **26.71%** in June, experiencing only a single-month dip in March (**21.36%**) before rebounding steadily across Q2 (`23.25%` in Apr → `25.16%` in May → `26.71%` in Jun). Raw March figures were distorted by duplicate `2026-03 EUR→USD` FX rates and duplicate GL account `410000` rows causing Cartesian join doubling.
+3. **Trial Balance Integrity (4 Materially Unbalanced Journals):**  
+   56 of 60 company-period combinations balance within rounding tolerance (`±0.10` local currency). However, **4 individual journals** across `IN01` (`2026-02`, `2026-03`, `2026-06`) and `BR01` (`2026-03`) exhibit material debit-credit imbalances totaling **`2,043,392.41`** in local currency and require accounting remediation.
+4. **Month-End Close Quality:**  
+   * **Manual Journals:** Averaged **10.20%** per month (`401` manual entries out of `3,929` total unique journals).
+   * **Late Postings:** **56 journals** (**1.43%** of total volume, representing **$1.44M** in debit activity) were recorded on or after the 5th calendar day of the following month, peaking in May (`16` late journals; `$447.6K`).
 
 ---
 
-## 2. Repository Structure
+## 2. Repository & Submission Structure
+
 ```text
-submission_rupali_ramteke_case_c/
-├── Case_C_Results.xlsx          # Completed executive summary, DQ log, KPIs, charts & AI declaration
-└── code/
-    ├── pipeline.py              # Single-command reproducible ETL pipeline
-    ├── README.md                # Setup and execution guide
-    └── output/                  # Generated clean datasets and KPI tables
-        ├── clean_gl_journal_lines.csv
-        ├── monthly_trial_balance.csv
-        ├── segment_gross_margin.csv
-        ├── close_quality.csv
-        └── data_quality_log.csv
+case-c-gl-margin-analysis/
+├── input_data/                                  # Raw source extracts (untouched)
+│   ├── chart_of_accounts.csv                    # 31 GL account definitions
+│   ├── company_codes.csv                        # 10 legal entities & segment mappings
+│   ├── cost_centers.csv                         # 60 cost centers & validity windows
+│   ├── fx_rates.csv                             # 72 monthly FX conversion rates to USD
+│   └── gl_journal_lines.csv                     # 11,239 raw journal lines (Jan–Jun 2026)
+├── submission_rupali_ramteke_case_c/
+│   ├── Case_C_Results.xlsx                      # Executive summary, DQ log, KPIs, charts & AI declaration
+│   └── code/
+│       ├── pipeline.py                          # Single-command reproducible ETL pipeline
+│       └── output/                              # Clean target tables generated by pipeline.py
+│           ├── clean_gl_journal_lines.csv       # 11,229 deduplicated & enriched GL lines
+│           ├── monthly_trial_balance.csv        # 60 company-period trial balance checks
+│           ├── segment_gross_margin.csv         # 30 segment-month USD gross margin records
+│           ├── close_quality.csv                # 6 monthly close discipline summaries
+│           └── data_quality_log.csv             # Structured audit log of all 10 data issues
+├── Data_Dictionary_Case_C.xlsx                  # Source schema & business definitions
+└── README.md                                    # Complete project & pipeline documentation
 ```
+
+---
+
+## 3. How to Run (Single Command)
+
+### Prerequisites
+* **Python:** 3.10 or higher
+* **Required Libraries:** `pandas`, `numpy`, `openpyxl`
+
+Install dependencies using:
+```bash
+pip install pandas numpy openpyxl
+```
+
+### Execute the ETL Pipeline
+From inside `submission_rupali_ramteke_case_c/code/`, run:
+```bash
+cd submission_rupali_ramteke_case_c/code
+python pipeline.py
+```
+
+### Expected Console Output & Reconciliation
+* **Rows IN:** `GL: 11,239` | `COA: 31` | `FX: 72` | `CC: 60` | `Company: 10`
+* **Rows OUT:** `Clean GL: 11,229` (`10` exact duplicate lines removed; `0` missing FX rates)
+* **Outputs Written:**
+  * `output/clean_gl_journal_lines.csv` (11,229 enriched journal lines)
+  * `output/monthly_trial_balance.csv` (60 company-period trial balance checks)
+  * `output/segment_gross_margin.csv` (30 segment-month USD gross margin rows)
+  * `output/close_quality.csv` (6 monthly close discipline summaries)
+  * `output/data_quality_log.csv` (10 documented data anomalies and fixes)
+  * `../Case_C_Results.xlsx` (automatically populated across all analysis tabs)
+
+---
+
+## 4. ETL Pipeline Architecture (3 Stages)
+
+1. **Extract (`dtype=str`):**  
+   Reads all 5 CSV files from `../../input_data/` as raw strings to prevent silent type coercion or truncation of account codes. Raw input files are never modified.
+2. **Transform & Data Quality Remediation:**  
+   * **FX Rate Corrections (`fx_rates.csv`):**
+     * Inverted `2026-04 INR→USD` rate (`73.828` → `1 / 73.828 = 0.013545`).
+     * Deduplicated `2026-03 EUR→USD` rows (`1.070357` and `1.086412`) via mean (`1.078385`) to eliminate Cartesian join doubling.
+     * Imputed missing `2026-05 BRL→USD` rate using the midpoint of April (`0.188053`) and June (`0.192676`) = `0.190365`.
+   * **Chart of Accounts Cleanup (`chart_of_accounts.csv`):**
+     * Standardized mixed `fs_line` casing (`revenue`, `balance sheet`, `sg&a`, `r&d`) and deduplicated `gl_account` `410000` (`keep='first'`).
+   * **GL Line Cleansing (`gl_journal_lines.csv`):**
+     * Removed `10` exact duplicate rows (`11,239` → `11,229`).
+     * Stripped trailing `.0` suffixes from `gl_account` strings (`540+` rows).
+     * Imputed `10` null `currency` values from `company_codes.local_currency`.
+     * Flagged `4` rows posted to unmapped suspense account `599999` (`Unmapped / Suspense`, excluded from Revenue/COGS).
+     * Flagged `300` rows posted to expired/inactive cost centers (`valid_to = 2026-03-31`) and retained `6` negative reversal lines.
+3. **KPI Computation & Load:**  
+   Computes Trial Balance, USD Segment Gross Margin %, and Month-End Close Quality, exporting clean CSVs to `code/output/` and formatted tables into `Case_C_Results.xlsx`.
+
+---
+
+## 5. KPI Definitions & Calculation Methodology
+
+| KPI / Metric | Formula & Accounting Rules Applied |
+| :--- | :--- |
+| **USD Conversion** | $\text{Amount}_{\text{USD}} = \text{Amount}_{\text{Local}} \times \text{avg\_rate}$ matched on `fiscal_period = rate_month` and `currency = from_currency` (`to_currency = USD`). |
+| **Trial Balance Check** | Compares $\sum \text{debit\_amount}$ vs. $\sum \text{credit\_amount}$ per `journal_id` and per `company_code × fiscal_period`. Variances within `±0.10` are flagged as rounding; variances `> 0.10` are flagged as `OUT OF BALANCE`. |
+| **Gross Margin % (USD)** | $\text{Gross Margin \%} = \frac{\text{Revenue}_{\text{USD}} - \text{Cost of Sales}_{\text{USD}}}{\text{Revenue}_{\text{USD}}} \times 100$, where $\text{Revenue} = \sum (\text{Credit} - \text{Debit})$ and $\text{Cost of Sales} = \sum (\text{Debit} - \text{Credit})$, excluding all rows where `is_intercompany = Y`. |
+| **Manual Journal %** | $\frac{\text{Count of unique journals with } \text{source} = \text{'MANUAL'}}{\text{Total unique journals in } \text{fiscal\_period}} \times 100$. |
+| **Late Journal Count & %** | A journal is classified as **Late** if its `entry_timestamp` is on or after `00:00:00` on the **5th calendar day** of the month following `fiscal_period` (e.g., `>= 2026-05-05` for `2026-04`). |
+
+---
+
+## 6. Data Profiling & Quality Audit Log
+
+| # | Source File | Issue Identified | Scope / Impact | Pipeline Treatment |
+| :--- | :--- | :--- | :--- | :--- |
+| **1** | `fx_rates.csv` | Inverted `2026-04 INR→USD` FX rate (`73.828`) | 1 FX row; inflated Electrical Global April revenue ~5,450× to $24.57B | **Fix:** Inverted rate (`1 / 73.828 = 0.013545`) when `from_currency == 'INR'` and `avg_rate > 1`. |
+| **2** | `fx_rates.csv` | Duplicate `2026-03 EUR→USD` rate rows (`1.070357` & `1.086412`) | 2 rows; caused Cartesian join doubling all EUR March transactions | **Fix:** Deduplicated on `(rate_month, from_currency, to_currency)` using mean (`1.078385`). |
+| **3** | `fx_rates.csv` | Missing `2026-05 BRL→USD` FX rate | 1 missing currency-month; caused ~$4.4M Vehicle May revenue drop due to NaN join | **Fix:** Imputed midpoint of April (`0.188053`) and June (`0.192676`) = `0.190365`. |
+| **4** | `chart_of_accounts.csv` | Duplicate `gl_account` (`410000`) & mixed `fs_line` casing (`revenue`, `sg&a`, `r&d`) | 1 duplicate COA row + inconsistent casing; caused 2× revenue on `410000` | **Fix:** Standardized `fs_line` casing and deduplicated COA on `gl_account` (`keep='first'`). |
+| **5** | `gl_journal_lines.csv` | Exact duplicate journal lines | 10 duplicate rows (`11,239` raw → `11,229` unique) | **Reject (Deduplicate):** Dropped exact duplicates and logged reconciliation counts. |
+| **6** | `gl_journal_lines.csv` | Trailing `.0` suffix on `gl_account` strings | 540+ rows (e.g., `'210000.0'`, `'131000.0'`); failed COA join | **Fix:** Stripped trailing `.0` string suffix before joining to COA. |
+| **7** | `gl_journal_lines.csv` | Null `currency` & non-local currency postings | 10 null currency rows; 10 foreign-currency postings | **Fix / Keep:** Imputed null `currency` from `company_codes.local_currency`; converted using transaction currency. |
+| **8** | `gl_journal_lines.csv` | Unmapped suspense account `599999` (`"Unidentified bank debit - park"`) | 4 rows (`179,356.57` local); absent from COA | **Flag:** Labeled as `Unmapped / Suspense` and excluded from Revenue/COGS. |
+| **9** | `gl_journal_lines.csv` | Negative debit/credit values & materially unbalanced journals | 6 negative reversal lines; 4 unbalanced journals (`IN01`, `BR01`; net `2,043,392.41` local) | **Flag / Keep:** Retained all lines; flagged unbalanced journals in `Monthly Trial Balance`. |
+| **10** | `cost_centers.csv` | Postings to expired/inactive cost centers (`valid_to = 2026-03-31`) | 300 rows across 4 inactive cost centers (`US01SLS02`, `CN01ITS05`, `MX01MFG01`, `BR01HRS06`) | **Flag:** Flagged for Finance master-data governance cleanup (no impact on segment GM%). |
+
+---
+
+## 7. Workbook Tabs Overview (`Case_C_Results.xlsx`)
+
+* **`Submission`:** One-screen executive recommendation (`NO-GO`), top 5 verified metrics, recommended action plan, data quality findings, ETL reconciliation summary, and code references.
+* **`Data Profiling & Quality`:** Complete audit table of all 10 source data defects, row/value impact, and deterministic fixes.
+* **`Monthly Trial Balance`:** Company-by-period debit/credit totals in local currency and USD across all 60 periods, highlighting out-of-balance entities (`IN01` and `BR01`).
+* **`Gross Margin %`:** Monthly USD Revenue, Cost of Sales, Gross Profit, and Gross Margin % across all 5 business segments (`Aerospace`, `Electrical Americas`, `Electrical Global`, `Vehicle`, `eMobility`), plus a segment-by-month trend matrix and line chart.
+* **`Close Quality`:** Monthly counts and percentages of Manual Journals and Late Postings (including late USD volume) with a visual trend chart.
+* **`AI Declaration`:** Full disclosure of AI tool usage, key prompts, independent verification checks, and manual corrections applied.
