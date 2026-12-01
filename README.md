@@ -118,3 +118,5 @@ You must be able to explain every line of code you submit. In the interview, you
 This is mock data and safe to use in prompts. In a real job, never paste confidential company data into public AI tools.
 
 All company, vendor, customer and amount data in this case study is fictitious and created for assessment only.
+#   c a s e - c - g l - m a r g i n - a n a l y s i s  
+ 
