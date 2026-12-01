@@ -1,0 +1,12 @@
+Source_File,Issue_Identified,Rows_Affected,Impact,Treatment
+chart_of_accounts,Duplicate GL Account (410000) & fs_line case mismatch,1 duplicate row + inconsistent casing,Prevented 2x revenue inflation on 410000,Standardized fs_line casing and deduplicated on gl_account (kept first)
+fx_rates,Inverted INR->USD FX rate in 2026-04 (73.828),1 row (2026-04 INR),"Inflated Electrical Global Apr revenue by ~5,450x ($24.57B)",Inverted rate to 1/73.828 = 0.013545
+fx_rates,Duplicate 2026-03 EUR->USD FX rate rows,1 duplicate row,Caused Cartesian join doubling all EUR March lines (eMobility 2x),Aggregated duplicate currency-month rate using mean (1.078385)
+fx_rates,Missing 2026-05 BRL->USD FX rate,1 missing currency-month (affects 170 BR01 lines),Dropped ~$4.4M Vehicle May revenue due to NaN FX,Imputed 2026-05 BRL rate (0.190364) as midpoint of Apr & Jun
+gl_journal_lines,Exact duplicate journal lines,"10 rows removed (11,239 -> 11,229)",Overstated ledger totals on duplicated entries,Removed exact duplicate rows; preserved unique lines
+gl_journal_lines,Trailing '.0' formatting in gl_account,7 rows,Failed lookup against Chart of Accounts,Stripped trailing '.0' string suffix
+gl_journal_lines,Negative values in debit_amount / credit_amount,6 rows (reversal/credit memo entries),Netted appropriately in debit-credit arithmetic,Retained & flagged; applied standard accounting sign logic
+gl_journal_lines,Null currency & foreign-currency postings,10 null currency; 0 non-local currency,Null currency would fail FX conversion to USD,Imputed null currency from company_codes.local_currency; converted using transaction currency
+gl_journal_lines,Unmapped suspense account 599999,"4 rows ($179,356.57 local)",Not in Chart of Accounts ('Unidentified bank debit - park'),Flagged as 'Unmapped / Suspense'; excluded from Revenue & COGS
+gl_journal_lines,Postings to expired/inactive cost centers,598 rows posted after valid_to (2026-03-31),Governance/master-data hygiene issue (no impact on segment GM%),Flagged for Finance master-data cleanup
+gl_journal_lines,Materially unbalanced journals,4 journals (IN01 & BR01),"Net local imbalance of 2,043,392.41 across 4 entries",Flagged in Monthly Trial Balance tab; retained for audit transparency
