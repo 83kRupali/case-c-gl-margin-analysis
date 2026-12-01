@@ -2,7 +2,6 @@
 
 **Candidate:** Rupali Kailas Ramteke  
 **Case Study:** Case C — Record April for Electrical Global, Pricing Review for eMobility?  
-**Reporting Period:** January – June 2026 (`2026-01` to `2026-06`)  
 **Tech Stack:** Python 3.12 (`pandas`, `numpy`, `openpyxl`), Microsoft Excel  
 
 ---
@@ -133,12 +132,3 @@ python pipeline.py
 | **10** | `cost_centers.csv` | Postings to expired/inactive cost centers (`valid_to = 2026-03-31`) | 300 rows across 4 inactive cost centers (`US01SLS02`, `CN01ITS05`, `MX01MFG01`, `BR01HRS06`) | **Flag:** Flagged for Finance master-data governance cleanup (no impact on segment GM%). |
 
 ---
-
-## 7. Workbook Tabs Overview (`Case_C_Results.xlsx`)
-
-* **`Submission`:** One-screen executive recommendation (`NO-GO`), top 5 verified metrics, recommended action plan, data quality findings, ETL reconciliation summary, and code references.
-* **`Data Profiling & Quality`:** Complete audit table of all 10 source data defects, row/value impact, and deterministic fixes.
-* **`Monthly Trial Balance`:** Company-by-period debit/credit totals in local currency and USD across all 60 periods, highlighting out-of-balance entities (`IN01` and `BR01`).
-* **`Gross Margin %`:** Monthly USD Revenue, Cost of Sales, Gross Profit, and Gross Margin % across all 5 business segments (`Aerospace`, `Electrical Americas`, `Electrical Global`, `Vehicle`, `eMobility`), plus a segment-by-month trend matrix and line chart.
-* **`Close Quality`:** Monthly counts and percentages of Manual Journals and Late Postings (including late USD volume) with a visual trend chart.
-* **`AI Declaration`:** Full disclosure of AI tool usage, key prompts, independent verification checks, and manual corrections applied.
